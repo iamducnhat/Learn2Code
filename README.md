@@ -1,128 +1,63 @@
 # Learn2Code
 
-A web application that helps users deeply understand programming code by explaining it in their own words.
+Read a short program and explain the highlighted lines in your own words. Learn2Code points out the ideas you covered and gives you a chance to try again.
 
-## 🎯 Core Concept
+## What changes on each pass through this loop?
 
-- View code snippets in C, Python, C++, or Java (no comments)
-- AI splits code into logical teaching units
-- Explain each unit in plain English
-- Get AI-powered semantic evaluation
-- Learn through understanding, not memorization
+```python
+numbers = [1, 2, 3, 4, 5]
+total = 0
 
-## 🚀 Quick Start
+for num in numbers:
+    total = total + num
+
+print(f"Sum: {total}")
+```
+
+| Your explanation | Feedback |
+| --- | --- |
+| “It repeats for each item.” | **Partially Correct** · Consider the list and the running total. |
+| “The loop adds each number in the list to a running total.” | **Correct** · All four concepts matched. |
+
+The [Python sample](src/lib/data/sample-snippets.ts) prints `Sum: 15`. This example uses the [practice screen’s checker](src/app/practice/page.tsx) with four fixed concepts (loop, list, running total and calculation). The checker looks for words and synonyms in your browser, so it can miss a valid explanation phrased another way.
+
+## Explore the app
+
+Browse the [language notes](https://nhat-learn2code.vercel.app/docs/languages) and [algorithm examples](https://nhat-learn2code.vercel.app/docs/algorithms), or read the [sample programs](src/lib/data/sample-snippets.ts) in this repository. The practice screen supports C, Python, C++ and Java across three difficulty settings.
+
+**Exercise generation needs an update.** The [generator](src/app/api/generate/route.ts) requests `gemini-2.0-flash`, which [Google shut down on June 1, 2026](https://ai.google.dev/gemini-api/docs/models/gemini-2.0-flash). To generate new exercises, update the model in that route to a supported text model and provide a compatible Gemini API key. API use may incur charges.
+
+## Run locally
+
+Install Node.js 18.17 or newer and npm. Use a separate PostgreSQL development database for accounts and practice statistics. This checkout pins Next.js 14.0.4. Review the [Next.js security update](https://nextjs.org/blog/security-update-2025-12-11) and upgrade before deploying.
 
 ```bash
-# Install dependencies
-npm install
+git clone https://github.com/iamducnhat/Learn2Code.git
+cd Learn2Code
+npm ci
+```
 
-# Set up environment variables
-cp .env.example .env.local
-# Add your OPENAI_API_KEY to .env.local
+Create a local `.env` file in the project root. Replace the placeholders with development values and keep the file private. The Gemini key is only needed for generation.
 
-# Run development server
+```dotenv
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/learn2code"
+NEXTAUTH_SECRET="replace-with-a-random-development-secret"
+NEXTAUTH_URL="http://localhost:3000"
+GEMINI_API_KEY=""
+```
+
+Check that `DATABASE_URL` points to your development database before applying the [Prisma schema](prisma/schema.prisma).
+
+```bash
+npx prisma generate
+npx prisma db push
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see the app.
+Open [localhost:3000](http://localhost:3000) to browse the lessons. Sign in to save practice statistics and streaks.
 
-## 🛠 Tech Stack
+The [design notes](SYSTEM_DESIGN.md) describe the original plans for the Next.js and TypeScript app. For the current grading and generation logic, see the practice screen and generator linked above.
 
-- **Framework**: Next.js 14 (App Router)
-- **Language**: TypeScript
-- **Styling**: TailwindCSS
-- **Code Editor**: Monaco Editor
-- **Database**: PostgreSQL (Prisma ORM)
-- **AI**: OpenAI GPT-4o-mini
-
-## 📁 Project Structure
-
-```
-src/
-├── app/                    # Next.js App Router pages
-│   ├── page.tsx           # Landing page
-│   ├── learn/page.tsx     # Language & difficulty selection
-│   └── practice/page.tsx  # Main learning interface
-├── components/            # React components
-│   ├── code-editor.tsx    # Monaco editor wrapper
-│   ├── feedback-card.tsx  # Evaluation feedback display
-│   ├── progress-bar.tsx   # Progress tracking
-│   └── selectors.tsx      # Language/difficulty selectors
-└── lib/
-    ├── prompts/           # AI prompt templates
-    │   ├── code-splitter.ts
-    │   └── evaluation.ts
-    ├── data/              # Sample snippets
-    │   └── sample-snippets.ts
-    └── services/          # AI service layer
-        └── ai-service.ts
-```
-
-## 🎓 Learning Flow
-
-1. **Landing** → "Let's get started"
-2. **Language Selection** → Choose C, Python, C++, or Java
-3. **Difficulty Selection** → Beginner, Intermediate, Advanced
-4. **Code Presentation** → See code with highlighted teaching unit
-5. **Explain** → Write what the code does in plain English
-6. **Feedback** → Get AI evaluation with missing concepts
-7. **Progress** → Move to next unit or retry
-
-## 🧠 AI Prompts
-
-Two production-ready prompts are included:
-
-1. **Code Splitter** (`src/lib/prompts/code-splitter.ts`)
-   - Splits code into semantic teaching units
-   - Generates beginner-friendly explanations
-   - Extracts key concepts for evaluation
-
-2. **Evaluation** (`src/lib/prompts/evaluation.ts`)
-   - Semantic comparison (meaning, not keywords)
-   - Identifies matched/missing concepts
-   - Provides constructive feedback and hints
-
-## 📊 Database Schema
-
-See `prisma/schema.prisma` for the complete data model including:
-- Users & Preferences
-- Code Snippets & Teaching Units
-- Attempts & Progress tracking
-- AI response caching
-
-## 🔧 Environment Variables
-
-```env
-# Database
-DATABASE_URL="postgresql://..."
-
-# OpenAI
-OPENAI_API_KEY="sk-..."
-
-# Auth (optional)
-NEXTAUTH_SECRET="..."
-NEXTAUTH_URL="http://localhost:3000"
-```
-
-## 📚 Documentation
-
-See [SYSTEM_DESIGN.md](./SYSTEM_DESIGN.md) for:
-- Complete learning flow diagrams
-- AI prompt specifications
-- Feedback design guidelines
-- Difficulty level definitions
-- Technical architecture
-- 7-day MVP plan
-- Educational principles
-
-## 🎨 Design
-
-The UI follows the mockups with:
-- Dark theme (#1a1a1a background)
-- Primary accent: #00ff87 (green)
-- Language colors: C (cyan), Python (green), C++ (purple), Java (yellow)
-- Monospace font for code (JetBrains Mono)
-
-## 📝 License
+## License
 
 MIT
